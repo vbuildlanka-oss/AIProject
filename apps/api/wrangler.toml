@@ -1,0 +1,16 @@
+name = "seswo-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Secrets (set via `wrangler secret put <NAME>`), never commit real values:
+#   DATABASE_URL   - Neon serverless Postgres connection string
+#   JWT_SECRET     - HS256 signing key
+#   GEMINI_API_KEY - Google AI Studio key for Gemini 2.5 Flash
+
+[vars]
+ACCESS_TTL_SECONDS = "900"
+REFRESH_TTL_SECONDS = "604800"
+CORS_ORIGIN = "*"
+MAX_STEPS = "200"
+GEMINI_MODEL = "gemini-2.5-flash"

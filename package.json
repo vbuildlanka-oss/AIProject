@@ -1,0 +1,14 @@
+{
+  "name": "seswo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SESWO - Serverless Event-Driven Smart-Workflow Orchestrator (VBUILD(TM))",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build": "npm run build -w @seswo/shared && npm run build -w @seswo/web",
+    "typecheck": "npm run typecheck -w @seswo/shared && npm run typecheck -w @seswo/api && npm run typecheck -w @seswo/web",
+    "dev:api": "npm run dev -w @seswo/api",
+    "dev:web": "npm run dev -w @seswo/web"
+  },
+  "license": "MIT"
+}
