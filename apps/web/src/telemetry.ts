@@ -17,12 +17,20 @@ export function subscribe(runId: string, onEvent: Handler): () => void {
 
 export function renderTimeline(container: HTMLElement, run: RunView | null, steps: StepLog[]) {
   const status = run ? `<span class="badge ${run.status}">${run.status}</span>` : "";
-  const rows = steps.map((s) => `
+  const dedupe = new Map<string, StepLog>();
+  for (const s of steps) {
+    const key = `${s.node_id}_${s.seq}`;
+    const existing = dedupe.get(key);
+    if (!existing || s.status === "succeeded" || s.status === "failed" || (s.status === "retrying" && existing.status === "started"))
+      dedupe.set(key, s);
+  }
+  const display = [...dedupe.values()].sort((a, b) => a.seq - b.seq);
+  const rows = display.map((s) => `
     <div class="step ${s.status}">
       <span class="dot"></span>
       <b>#${s.seq} ${s.node_id}</b>
       <span class="badge ${s.status}">${s.status}${s.attempt > 1 ? ` a${s.attempt}` : ""}</span>
-      ${s.sentiment != null ? `<span class="sent">sentiment ${s.sentiment.toFixed(2)}</span>` : ""}
+      ${s.sentiment != null ? `<span class="sent">sentiment ${Number(s.sentiment).toFixed(2)}</span>` : ""}
       ${s.error ? `<span class="err">${s.error}</span>` : ""}
     </div>`).join("");
   container.innerHTML = `<div class="tl-head">Run ${status}</div>${rows || '<div class="muted">No steps yet.</div>'}`;
