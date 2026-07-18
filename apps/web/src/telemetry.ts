@@ -36,8 +36,19 @@ function outputVia(output: unknown): string | null {
   return null;
 }
 
+function outputSentiment(output: unknown): number | null {
+  if (output && typeof output === "object" && "sentiment" in output) {
+    const s = (output as { sentiment: unknown }).sentiment;
+    if (typeof s === "number") return s;
+  }
+  return null;
+}
+
 function resultBanner(display: StepLog[], meta: Map<string, NodeMeta>, done: boolean): string {
-  const ai = [...display].reverse().find((s) => s.sentiment != null || outputLabel(s.output));
+  const rev = [...display].reverse();
+  const ai = rev.find((s) => meta.get(s.node_id)?.type === "ai_classify" && s.status === "succeeded")
+    ?? rev.find((s) => s.sentiment != null)
+    ?? rev.find((s) => outputLabel(s.output));
   const terminals = display.filter((s) => meta.get(s.node_id)?.type === "terminal" && s.status === "succeeded");
   const failedStep = display.find((s) => s.status === "failed");
 
@@ -49,7 +60,7 @@ function resultBanner(display: StepLog[], meta: Map<string, NodeMeta>, done: boo
 
   const label = ai ? outputLabel(ai.output) : null;
   const via = ai ? outputVia(ai.output) : null;
-  const sentiment = ai?.sentiment;
+  const sentiment = ai ? (ai.sentiment ?? outputSentiment(ai.output)) : null;
   const tone = sentiment == null ? "neutral" : sentiment >= 0.2 ? "pos" : sentiment <= -0.2 ? "neg" : "neutral";
   const toneWord = tone === "pos" ? "Positive" : tone === "neg" ? "Negative" : "Neutral";
   const outcomeNames = terminals.map((t) => nice(meta.get(t.node_id)?.label ?? t.node_id));
