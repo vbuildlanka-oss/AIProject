@@ -2,6 +2,7 @@ import type { RunView, StepLog, TelemetryEvent } from "@seswo/shared";
 import { api } from "./api";
 
 type Handler = (ev: TelemetryEvent) => void;
+export interface NodeMeta { label: string; type: string }
 
 export function subscribe(runId: string, onEvent: Handler): () => void {
   const es = new EventSource(api.telemetryUrl(runId));
@@ -15,8 +16,45 @@ export function subscribe(runId: string, onEvent: Handler): () => void {
   return () => es.close();
 }
 
-export function renderTimeline(container: HTMLElement, run: RunView | null, steps: StepLog[]) {
-  const status = run ? `<span class="badge ${run.status}">${run.status}</span>` : "";
+const esc = (v: unknown) => String(v).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
+const nice = (s: string) => s.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+function outputLabel(output: unknown): string | null {
+  if (output && typeof output === "object" && "label" in output) {
+    const l = (output as { label: unknown }).label;
+    if (typeof l === "string" && l) return l;
+  }
+  return null;
+}
+
+function resultBanner(display: StepLog[], meta: Map<string, NodeMeta>, done: boolean): string {
+  const ai = [...display].reverse().find((s) => s.sentiment != null || outputLabel(s.output));
+  const terminals = display.filter((s) => meta.get(s.node_id)?.type === "terminal" && s.status === "succeeded");
+  const failedStep = display.find((s) => s.status === "failed");
+
+  if (failedStep) {
+    const name = meta.get(failedStep.node_id)?.label ?? failedStep.node_id;
+    return `<div class="result fail"><div class="result-title">Run failed</div><div class="result-sub">at ${esc(name)}${failedStep.error ? ` &mdash; ${esc(failedStep.error)}` : ""}</div></div>`;
+  }
+  if (!ai && !terminals.length) return "";
+
+  const label = ai ? outputLabel(ai.output) : null;
+  const sentiment = ai?.sentiment;
+  const tone = sentiment == null ? "neutral" : sentiment >= 0.2 ? "pos" : sentiment <= -0.2 ? "neg" : "neutral";
+  const toneWord = tone === "pos" ? "Positive" : tone === "neg" ? "Negative" : "Neutral";
+  const outcomeNames = terminals.map((t) => nice(meta.get(t.node_id)?.label ?? t.node_id));
+  const outcome = outcomeNames.length ? outcomeNames.join(", ") : done ? "Completed" : "In progress";
+
+  return `<div class="result ${tone}">
+    <div class="result-title">${label ? esc(nice(label)) : toneWord}</div>
+    <div class="result-metrics">
+      ${sentiment != null ? `<span class="metric">Sentiment <b>${Number(sentiment).toFixed(2)}</b> <span class="tone-tag ${tone}">${toneWord}</span></span>` : ""}
+      <span class="metric">Path taken <b>${esc(outcome)}</b></span>
+    </div>
+  </div>`;
+}
+
+export function renderTimeline(container: HTMLElement, run: RunView | null, steps: StepLog[], meta: Map<string, NodeMeta> = new Map()) {
   const dedupe = new Map<string, StepLog>();
   for (const s of steps) {
     const key = `${s.node_id}_${s.seq}`;
@@ -25,13 +63,25 @@ export function renderTimeline(container: HTMLElement, run: RunView | null, step
       dedupe.set(key, s);
   }
   const display = [...dedupe.values()].sort((a, b) => a.seq - b.seq);
-  const rows = display.map((s) => `
+  const done = run?.status === "completed" || run?.status === "failed";
+  const status = run ? `<span class="badge ${run.status}">${run.status}</span>` : "";
+  const banner = display.length ? resultBanner(display, meta, done) : "";
+
+  const rows = display.map((s) => {
+    const m = meta.get(s.node_id);
+    const name = m?.label ? nice(m.label) : s.node_id;
+    const lbl = outputLabel(s.output);
+    return `
     <div class="step ${s.status}">
       <span class="dot"></span>
-      <b>#${s.seq} ${s.node_id}</b>
+      <b>#${s.seq} ${esc(name)}</b>
+      ${m?.type ? `<span class="ntype" data-type="${m.type}">${m.type}</span>` : ""}
       <span class="badge ${s.status}">${s.status}${s.attempt > 1 ? ` a${s.attempt}` : ""}</span>
-      ${s.sentiment != null ? `<span class="sent">sentiment ${Number(s.sentiment).toFixed(2)}</span>` : ""}
-      ${s.error ? `<span class="err">${s.error}</span>` : ""}
-    </div>`).join("");
-  container.innerHTML = `<div class="tl-head">Run ${status}</div>${rows || '<div class="muted">No steps yet.</div>'}`;
+      ${lbl && m?.type === "ai_classify" ? `<span class="ai-label">${esc(nice(lbl))}</span>` : ""}
+      ${s.sentiment != null ? `<span class="sent">${Number(s.sentiment).toFixed(2)}</span>` : ""}
+      ${s.error ? `<span class="err">${esc(s.error)}</span>` : ""}
+    </div>`;
+  }).join("");
+
+  container.innerHTML = `<div class="tl-head">Run ${status}</div>${banner}${rows || '<div class="muted">No steps yet.</div>'}`;
 }

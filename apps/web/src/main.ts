@@ -144,15 +144,17 @@ function watchRun(runId: string) {
   const tl = $("#timeline");
   const steps: StepLog[] = [];
   const active = new Set<string>();
+  const meta = new Map<string, { label: string; type: string }>();
+  editor.getGraph().nodes.forEach((n) => meta.set(n.id, { label: n.label ?? n.id, type: n.type }));
   let lastRun: import("@seswo/shared").RunView | null = null;
   unsub = subscribe(runId, (ev) => {
-    if (ev.type === "run.snapshot") { lastRun = ev.run; steps.splice(0, steps.length, ...ev.steps); renderTimeline(tl, ev.run, steps); ev.steps.forEach(plot); }
+    if (ev.type === "run.snapshot") { lastRun = ev.run; steps.splice(0, steps.length, ...ev.steps); renderTimeline(tl, ev.run, steps, meta); ev.steps.forEach(plot); }
     else if (ev.type === "step") {
       const i = steps.findIndex((s) => s.id === ev.step.id);
       if (i >= 0) steps[i] = ev.step; else steps.push(ev.step);
       if (ev.step.status === "started" || ev.step.status === "retrying") active.add(ev.step.node_id); else active.delete(ev.step.node_id);
-      editor.highlight(active); renderTimeline(tl, lastRun, steps); plot(ev.step);
-    } else if (ev.type === "run.done") { lastRun = ev.run; active.clear(); editor.highlight(active); renderTimeline(tl, ev.run, steps); geo?.fit(); }
+      editor.highlight(active); renderTimeline(tl, lastRun, steps, meta); plot(ev.step);
+    } else if (ev.type === "run.done") { lastRun = ev.run; active.clear(); editor.highlight(active); renderTimeline(tl, ev.run, steps, meta); geo?.fit(); }
   });
 }
 
