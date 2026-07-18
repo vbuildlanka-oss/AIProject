@@ -17,8 +17,9 @@ async function logStep(sql: Sql, runId: string, node: WorkflowNode, seq: number,
 }
 
 async function runNode(env: Env, sql: Sql, runId: string, node: WorkflowNode, input: unknown, seq: number): Promise<NodeResult> {
-  const maxAttempts = Math.max(1, Number(node.config.maxAttempts ?? 3));
-  const baseMs = Math.max(0, Number(node.config.baseMs ?? 300));
+  const defaultAttempts = node.type === "ai_classify" ? 1 : 3;
+  const maxAttempts = Math.max(1, Number(node.config.maxAttempts ?? defaultAttempts));
+  const baseMs = Math.max(0, Number(node.config.baseMs ?? 200));
   let lastErr: unknown;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     await logStep(sql, runId, node, seq, attempt === 1 ? "started" : "retrying", attempt, { input });

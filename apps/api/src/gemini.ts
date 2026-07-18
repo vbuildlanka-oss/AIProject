@@ -34,7 +34,14 @@ export async function classify(env: Env, text: string, instruction?: string): Pr
   const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!raw) throw new Error("gemini_empty");
   let parsed: Partial<Classification>;
-  try { parsed = JSON.parse(raw); } catch { throw new Error("gemini_malformed"); }
+  try { parsed = JSON.parse(raw); } catch {
+    const cleaned = raw.replace(/^\s*```json?\s*|\s*```\s*$/g, "").trim();
+    try { parsed = JSON.parse(cleaned); } catch {
+      const match = cleaned.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("gemini_malformed");
+      try { parsed = JSON.parse(match[0]); } catch { throw new Error("gemini_malformed"); }
+    }
+  }
   if (typeof parsed.sentiment !== "number" || typeof parsed.label !== "string") throw new Error("gemini_schema");
   return { label: parsed.label, fields: parsed.fields ?? {}, sentiment: Math.max(-1, Math.min(1, parsed.sentiment)) };
 }
