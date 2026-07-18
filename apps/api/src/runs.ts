@@ -17,7 +17,7 @@ const runOwned = async (sql: Sql, id: string, userId: string): Promise<RunView |
 
 const stepsOf = async (sql: Sql, runId: string): Promise<StepLog[]> =>
   (await sql`select id, run_id, node_id, seq, status, attempt, input, output, sentiment, geo, error, started_at, finished_at
-    from step_logs where run_id = ${runId}::uuid order by id asc`) as unknown as StepLog[];
+    from step_logs where run_id = ${runId}::uuid order by seq asc, started_at asc`) as unknown as StepLog[];
 
 app.get("/:id", async (c) => {
   const sql = getSql(c.env);
@@ -42,6 +42,7 @@ app.get("/:id/telemetry", async (c) => {
       let snap = run;
       let steps = await stepsOf(sql, id);
       send("run.snapshot", { run: snap, steps });
+      if (snap.status === "completed" || snap.status === "failed") { send("run.done", { run: snap }); ctrl.close(); return; }
       let lastCount = steps.length;
       const deadline = Date.now() + 110_000;
       try {
@@ -51,7 +52,7 @@ app.get("/:id/telemetry", async (c) => {
           steps = await stepsOf(sql, id);
           for (let i = lastCount; i < steps.length; i++) send("step", steps[i]);
           lastCount = steps.length;
-          if (cur.status === "completed" || cur.status === "failed") { send("run.done", cur); break; }
+          if (cur.status === "completed" || cur.status === "failed") { send("run.done", { run: cur }); break; }
           if (cur.status !== snap.status) { snap = cur; }
           beat();
         }
