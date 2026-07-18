@@ -27,6 +27,15 @@ function outputLabel(output: unknown): string | null {
   return null;
 }
 
+function outputVia(output: unknown): string | null {
+  if (output && typeof output === "object" && "via" in output) {
+    const v = (output as { via: unknown }).via;
+    if (v === "gemini") return "Gemini 2.5 Flash";
+    if (v === "fallback") return "local classifier";
+  }
+  return null;
+}
+
 function resultBanner(display: StepLog[], meta: Map<string, NodeMeta>, done: boolean): string {
   const ai = [...display].reverse().find((s) => s.sentiment != null || outputLabel(s.output));
   const terminals = display.filter((s) => meta.get(s.node_id)?.type === "terminal" && s.status === "succeeded");
@@ -39,6 +48,7 @@ function resultBanner(display: StepLog[], meta: Map<string, NodeMeta>, done: boo
   if (!ai && !terminals.length) return "";
 
   const label = ai ? outputLabel(ai.output) : null;
+  const via = ai ? outputVia(ai.output) : null;
   const sentiment = ai?.sentiment;
   const tone = sentiment == null ? "neutral" : sentiment >= 0.2 ? "pos" : sentiment <= -0.2 ? "neg" : "neutral";
   const toneWord = tone === "pos" ? "Positive" : tone === "neg" ? "Negative" : "Neutral";
@@ -50,6 +60,7 @@ function resultBanner(display: StepLog[], meta: Map<string, NodeMeta>, done: boo
     <div class="result-metrics">
       ${sentiment != null ? `<span class="metric">Sentiment <b>${Number(sentiment).toFixed(2)}</b> <span class="tone-tag ${tone}">${toneWord}</span></span>` : ""}
       <span class="metric">Path taken <b>${esc(outcome)}</b></span>
+      ${via ? `<span class="metric">Classified by <b>${esc(via)}</b></span>` : ""}
     </div>
   </div>`;
 }
