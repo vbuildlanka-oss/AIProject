@@ -44,6 +44,16 @@ function outputSentiment(output: unknown): number | null {
   return null;
 }
 
+const TONE_ICON: Record<string, string> = { pos: "&#128522;", neg: "&#128542;", neutral: "&#128528;" };
+
+function sentimentMeter(sentiment: number, tone: string): string {
+  const pct = Math.max(0, Math.min(100, ((sentiment + 1) / 2) * 100));
+  return `<div class="meter">
+    <div class="meter-track"><div class="meter-marker ${tone}" style="left:${pct.toFixed(1)}%"></div></div>
+    <div class="meter-scale"><span>&minus;1 Negative</span><span>0 Neutral</span><span>+1 Positive</span></div>
+  </div>`;
+}
+
 function resultBanner(display: StepLog[], meta: Map<string, NodeMeta>, done: boolean): string {
   const rev = [...display].reverse();
   const ai = rev.find((s) => meta.get(s.node_id)?.type === "ai_classify" && s.status === "succeeded")
@@ -54,7 +64,11 @@ function resultBanner(display: StepLog[], meta: Map<string, NodeMeta>, done: boo
 
   if (failedStep) {
     const name = meta.get(failedStep.node_id)?.label ?? failedStep.node_id;
-    return `<div class="result fail"><div class="result-title">Run failed</div><div class="result-sub">at ${esc(name)}${failedStep.error ? ` &mdash; ${esc(failedStep.error)}` : ""}</div></div>`;
+    return `<div class="verdict fail">
+      <div class="verdict-hero"><div class="verdict-icon">&#9888;&#65039;</div>
+      <div class="verdict-text"><div class="verdict-word">Failed</div>
+      <div class="verdict-label">at ${esc(name)}${failedStep.error ? ` &mdash; ${esc(failedStep.error)}` : ""}</div></div></div>
+    </div>`;
   }
   if (!ai && !terminals.length) return "";
 
@@ -65,13 +79,21 @@ function resultBanner(display: StepLog[], meta: Map<string, NodeMeta>, done: boo
   const toneWord = tone === "pos" ? "Positive" : tone === "neg" ? "Negative" : "Neutral";
   const outcomeNames = terminals.map((t) => nice(meta.get(t.node_id)?.label ?? t.node_id));
   const outcome = outcomeNames.length ? outcomeNames.join(", ") : done ? "Completed" : "In progress";
+  const scoreStr = sentiment != null ? `${sentiment > 0 ? "+" : ""}${Number(sentiment).toFixed(2)}` : "";
 
-  return `<div class="result ${tone}">
-    <div class="result-title">${label ? esc(nice(label)) : toneWord}</div>
-    <div class="result-metrics">
-      ${sentiment != null ? `<span class="metric">Sentiment <b>${Number(sentiment).toFixed(2)}</b> <span class="tone-tag ${tone}">${toneWord}</span></span>` : ""}
-      <span class="metric">Path taken <b>${esc(outcome)}</b></span>
-      ${via ? `<span class="metric">Classified by <b>${esc(via)}</b></span>` : ""}
+  return `<div class="verdict ${tone}">
+    <div class="verdict-hero">
+      <div class="verdict-icon">${TONE_ICON[tone]}</div>
+      <div class="verdict-text">
+        <div class="verdict-word">${toneWord}</div>
+        ${label && nice(label).toLowerCase() !== toneWord.toLowerCase() ? `<div class="verdict-label">${esc(nice(label))}</div>` : ""}
+      </div>
+      ${scoreStr ? `<div class="verdict-score">${scoreStr}</div>` : ""}
+    </div>
+    ${sentiment != null ? sentimentMeter(sentiment, tone) : ""}
+    <div class="verdict-meta">
+      <span>Path taken <b>${esc(outcome)}</b></span>
+      ${via ? `<span>Classified by <b>${esc(via)}</b></span>` : ""}
     </div>
   </div>`;
 }
@@ -93,6 +115,8 @@ export function renderTimeline(container: HTMLElement, run: RunView | null, step
     const m = meta.get(s.node_id);
     const name = m?.label ? nice(m.label) : s.node_id;
     const lbl = outputLabel(s.output);
+    const sv = s.sentiment ?? outputSentiment(s.output);
+    const tone = sv == null ? "" : sv >= 0.2 ? "pos" : sv <= -0.2 ? "neg" : "neutral";
     return `
     <div class="step ${s.status}">
       <span class="dot"></span>
@@ -100,7 +124,7 @@ export function renderTimeline(container: HTMLElement, run: RunView | null, step
       ${m?.type ? `<span class="ntype" data-type="${m.type}">${m.type}</span>` : ""}
       <span class="badge ${s.status}">${s.status}${s.attempt > 1 ? ` a${s.attempt}` : ""}</span>
       ${lbl && m?.type === "ai_classify" ? `<span class="ai-label">${esc(nice(lbl))}</span>` : ""}
-      ${s.sentiment != null ? `<span class="sent">${Number(s.sentiment).toFixed(2)}</span>` : ""}
+      ${s.sentiment != null ? `<span class="sent ${tone}">${Number(s.sentiment).toFixed(2)}</span>` : ""}
       ${s.error ? `<span class="err">${esc(s.error)}</span>` : ""}
     </div>`;
   }).join("");

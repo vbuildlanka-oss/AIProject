@@ -92,7 +92,9 @@ export class Editor {
       el.className = "node" + (n.id === this.selected ? " sel" : "");
       el.dataset.id = n.id;
       el.style.left = `${n.position.x}px`; el.style.top = `${n.position.y}px`;
-      el.innerHTML = `<div class="node-head" data-type="${n.type}">${n.type}</div><div class="node-label">${n.label ?? ""}</div><div class="port out" title="drag to connect">+</div>`;
+      const lc = `${n.label ?? ""} ${n.id}`.toLowerCase();
+      const tone = n.type === "terminal" ? (/(pos|good|approv|accept|happy|success)/.test(lc) ? "pos" : /(neg|bad|reject|deny|fail|sad|angry)/.test(lc) ? "neg" : "") : "";
+      el.innerHTML = `<div class="node-head" data-type="${n.type}"${tone ? ` data-tone="${tone}"` : ""}>${n.type}</div><div class="node-label">${n.label ?? ""}</div><div class="port out" title="drag to connect">+</div>`;
       el.addEventListener("pointerdown", (e) => {
         if ((e.target as HTMLElement).classList.contains("port")) return;
         this.select(n.id); this.render(); this.drag(el, n, e);
