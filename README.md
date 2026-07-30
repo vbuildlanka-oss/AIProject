@@ -92,23 +92,62 @@ curl -s -X POST https://deepscope-api.vbuildlanka.workers.dev/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-### 2. Federated search instead of one provider
+### 2. Federated search — and why provider choice had to be measured, not assumed
 
-The original plan was DuckDuckGo HTML scraping. In practice **DDG returns HTTP 202 with zero results
-from cloud egress IPs** — it is effectively unusable from Workers. Rather than paper over that, search
-fans out across six key-less APIs and merges the results:
+The original plan was DuckDuckGo HTML scraping. Every assumption about free search broke once the code
+ran on a Worker rather than a laptop, because Cloudflare's shared egress IPs are treated very
+differently. Measured from inside the Worker:
 
-Wikipedia · DuckDuckGo Instant Answer · Hacker News (Algolia) · Stack Exchange · arXiv · Crossref
+| Provider | Result from Worker IP |
+|---|---|
+| DuckDuckGo HTML / Lite | `202` with zero results (cloud IPs blocked) |
+| `r.jina.ai` reader proxy | `429` (shared IP pool exhausted) |
+| Mojeek | `403` |
+| OpenAlex, SearX, Stack Exchange | `429` / `400` rate limited |
+| **Bing RSS** | **`200` in ~140 ms, no key** |
 
-Results are interleaved so no single provider dominates, de-duplicated by normalised URL, and filtered
-for term overlap with the query. Any provider may fail; the union rarely returns nothing. The UI shows
-which providers answered and which were unavailable.
+Bing's RSS output became the general-web provider: direct destination URLs, a ~5 KB payload instead of
+~120 KB of HTML, and a schema that will not break when CSS class names change. Bing HTML (whose results
+are wrapped in `bing.com/ck/a?...&u=a1<base64url>` redirects that have to be decoded) and the reader
+proxy remain as fallbacks. Alongside it: Wikipedia · DuckDuckGo Instant Answer · Hacker News · Stack
+Exchange · arXiv · Crossref.
 
-*Trade-off:* less coverage than a paid API like Tavily, but zero cost and no key management. Long
-natural-language sub-questions are condensed to keywords for the keyword-matching providers, while the
-academic APIs receive the full question.
+**Lesson worth stating plainly:** infrastructure choices have to be validated from the environment that
+will actually run them.
 
-### 3. Scraping degrades in three stages
+### 3. Relevance: routing, weighting, and a must-match rule
+
+Federation supplies breadth; precision needed real work. Searching *"honda fit gp4 rs"* originally
+returned an astronomy paper on **RS Ophiuchi**, unrelated encyclopaedia articles, and Honda dealerships
+near the datacentre. Four mechanisms fixed it:
+
+1. **Intent routing.** arXiv and Crossref return *something* for any string, so querying them
+   unconditionally injects nonsense into consumer questions. Provider families are now opt-in by signal,
+   so a product lookup never reaches the academic corpora.
+2. **Term weighting that respects codes.** A naive `length > 3` filter deletes exactly the tokens that
+   matter: `gp4`, `rs`. Alphanumeric model codes score highest (×3), short spec codes next (×2), generic
+   nouns are damped.
+3. **Saturating coverage.** Relevance is `matched / (0.55 × total)` capped at 1.0. A plain
+   `matched / total` ratio punished long sub-questions so hard that good sources fell below any usable
+   threshold and searches returned nothing.
+4. **A must-match rule.** When a query names a specific artefact, a hit that never mentions it is off
+   topic no matter how many generic words it shares. This is what removed the dealership pages. Two
+   distinct terms are required otherwise — a single shared word once surfaced *"Gulf of Mexico naming
+   controversy"* for a React question.
+
+Two further details mattered more than expected. Condensed keyword queries **preserve original word
+order** — reordering by weight turned `honda fit gp4 rs` into `gp4 fit rs honda`, which Bing read as the
+racing game *Grand Prix 4*. And when a query is too specific for any single page, an **entity recovery
+pass** re-searches just the core entity (`honda fit gp4 rs`) rather than returning nothing.
+
+Finally, sources are de-duplicated **per run, not per search**: research threads overlap heavily, and
+without it every thread cited the same page and the report was grounded in a single URL.
+
+*Trade-off:* less coverage than a paid API like Tavily, and lexical matching cannot recognise that
+"Jaffna crab curry" answers a question about Sri Lankan fish curry. Zero cost, no keys, no vendor
+account.
+
+### 4. Scraping degrades in three stages
 
 `scrape_content` tries, in order:
 
@@ -119,7 +158,7 @@ academic APIs receive the full question.
 If all three fail, the search snippet is kept as degraded-but-usable evidence and the step is logged as
 a warning. A page that cannot be read never fails the run.
 
-### 4. Surviving Gemini's free tier — the key insight
+### 5. Surviving Gemini's free tier — the key insight
 
 The free tier is far tighter than the advertised 15 RPM suggests: in testing it allowed roughly
 **one request every 15–20 seconds**, plus a hard daily cap. Naive retries cannot fix a daily cap.
@@ -146,7 +185,7 @@ cited, still useful report, and the UI labels exactly which engine produced each
 (`fallback engaged`). This is the difference between a demo and something that works on a Monday
 morning when your quota is gone.
 
-### 5. Long-running work on a short-lived runtime
+### 6. Long-running work on a short-lived runtime
 
 Deep research takes minutes; a Worker invocation cannot. DeepScope models research as a **resumable
 phase state machine** persisted in Postgres (`phase` + `cursor`), where each invocation advances as much
@@ -168,7 +207,7 @@ concurrent triggers can never double-process a run.
 Functions. The lease-plus-cursor pattern buys the same resumability for $0, at the cost of extra DB
 round-trips.
 
-### 6. Observability as a first-class feature
+### 7. Observability as a first-class feature
 
 Every agent action is persisted as a step row with agent, phase, status, tool name, model, token counts,
 and latency. The UI renders this as a live execution log. When something degrades you can see precisely
@@ -319,7 +358,10 @@ The free build is deliberately the constraint that shaped the design. With a bud
 
 ## Limitations
 
-- Free search APIs skew academic/encyclopaedic; no general web index.
+- Relevance is lexical, not semantic: it cannot tell that "Jaffna crab curry" answers a question about
+  Sri Lankan fish curry. A paid embedding re-ranker would close this gap.
+- Free engines rate-limit shared cloud IPs unpredictably, so a given thread occasionally returns no
+  sources. The pipeline reports that honestly rather than substituting unrelated pages.
 - Threads run sequentially, so a deep run takes 2–4 minutes.
 - No authentication — it is a public demo. Add auth before exposing a real key.
 - The fallback report is cited but noticeably more mechanical than LLM synthesis.

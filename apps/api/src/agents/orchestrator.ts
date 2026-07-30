@@ -94,19 +94,36 @@ async function runSearch(ctx: Ctx): Promise<Phase> {
   const limit = Math.max(2, num(env.SOURCES_PER_QUESTION, 3));
   const started = Date.now();
   try {
-    const { data, summary } = await invokeTool("search_web", { query: sub.question, limit });
+    // Ask for extra candidates so run-level de-duplication still leaves choices.
+    const { data, summary } = await invokeTool("search_web", { query: sub.question, limit: limit + 4 });
     const hits = (data as { hits: { url: string; title: string; snippet: string; provider: string }[] }).hits ?? [];
+
+    // Threads overlap, so the same page is often the top hit for several of
+    // them. Without run-level de-duplication every thread cites one URL and the
+    // report ends up grounded in a single page.
+    const existing = new Set(
+      (await getAllSources(sql, runId)).map((s) => s.url.replace(/[#?].*$/, "").replace(/\/+$/, "").toLowerCase())
+    );
+    let added = 0;
     for (const h of hits) {
+      if (added >= limit) break;
+      const key = h.url.replace(/[#?].*$/, "").replace(/\/+$/, "").toLowerCase();
+      if (existing.has(key)) continue;
+      existing.add(key);
       await insertSource(sql, runId, sub.id, {
         url: h.url, title: h.title || domainOf(h.url), snippet: h.snippet ?? "",
         provider: h.provider, domain: domainOf(h.url),
       });
+      added++;
     }
     await setSubQuestionStatus(sql, sub.id, "searched");
     await logStep(sql, runId, {
-      agent: "researcher", phase: "search", title: `Found ${hits.length} sources · thread ${idx + 1}/${subs.length}`,
-      detail: `${sub.question}\n${summary}`, toolName: "search_web",
-      status: hits.length ? "ok" : "warn", latencyMs: Date.now() - started,
+      agent: "researcher", phase: "search",
+      title: `Added ${added} new source(s) · thread ${idx + 1}/${subs.length}`,
+      detail: `${sub.question}\n${summary}` +
+        (added < hits.length ? `\n${hits.length - added} duplicate(s) already cited by another thread` : ""),
+      toolName: "search_web",
+      status: added ? "ok" : "warn", latencyMs: Date.now() - started,
     });
   } catch (e) {
     await setSubQuestionStatus(sql, sub.id, "searched");

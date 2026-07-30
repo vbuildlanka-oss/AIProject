@@ -93,9 +93,16 @@ async function viaDirect(url: string, maxChars: number): Promise<ScrapeResult | 
   return { url, title, text: out, chars: out.length, strategy: "direct" };
 }
 
-/** r.jina.ai is a free reader proxy that renders any page to clean markdown. */
+/**
+ * r.jina.ai is a free reader proxy that renders any page to clean markdown.
+ * It must be called with a non-browser User-Agent: a full Chrome UA from a
+ * datacenter IP trips the proxy's bot challenge and returns a 403 interstitial.
+ */
 async function viaReaderProxy(url: string, maxChars: number): Promise<ScrapeResult | null> {
-  const res = await fetchWithTimeout(`https://r.jina.ai/${url}`, 15000, { accept: "text/plain" });
+  const res = await fetchWithTimeout(`https://r.jina.ai/${url}`, 16000, {
+    accept: "text/plain",
+    "user-agent": "DeepScope/1.0 (+https://deepscope.pages.dev)",
+  });
   if (!res.ok) return null;
   const raw = (await res.text()).slice(0, 300_000);
   const title = raw.match(/^Title:\s*(.+)$/m)?.[1]?.trim() ?? "";

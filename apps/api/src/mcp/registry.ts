@@ -28,7 +28,8 @@ export const TOOLS: ToolDefinition[] = [
   {
     name: "search_web",
     description:
-      "Search the public web across several free providers (Wikipedia, DuckDuckGo, Hacker News, Stack Overflow, arXiv, Crossref) and return ranked, de-duplicated results.",
+      "Search the public web across free providers (general web, Wikipedia, DuckDuckGo, Hacker News, Stack Overflow, arXiv, Crossref). " +
+      "Providers are selected by query intent and results are relevance-ranked and de-duplicated.",
     inputSchema: {
       type: "object",
       properties: {
@@ -42,12 +43,16 @@ export const TOOLS: ToolDefinition[] = [
       const query = str(args.query).trim();
       if (!query) throw new Error("query is required");
       const limit = Math.min(10, Math.max(1, int(args.limit, 6)));
-      const { hits, providersUsed, providersFailed } = await searchWeb(query, limit);
+      const { hits, providersUsed, providersFailed, providerErrors, intent } = await searchWeb(query, limit);
+      const families = [intent.general && "general", intent.tech && "tech", intent.academic && "academic"]
+        .filter(Boolean)
+        .join("+");
       return {
-        data: { hits, providersUsed, providersFailed },
+        data: { hits, providersUsed, providersFailed, providerErrors, intent },
         summary:
-          `${hits.length} result(s) for "${query}" via ${providersUsed.join(", ") || "no provider"}` +
-          (providersFailed.length ? ` (unavailable: ${providersFailed.join(", ")})` : ""),
+          `${hits.length} result(s) for "${query}" · routed to ${families} · ` +
+          `via ${providersUsed.join(", ") || "no provider"}` +
+          (providersFailed.length ? ` (no usable results: ${providersFailed.join(", ")})` : ""),
       };
     },
   },
