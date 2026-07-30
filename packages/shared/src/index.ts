@@ -1,149 +1,110 @@
-export type NodeType =
-  | "start"
-  | "http"
-  | "transform"
-  | "ai_classify"
-  | "geolocate"
-  | "branch"
-  | "delay"
-  | "terminal";
-
-export type CompareOp = "==" | "!=" | ">" | ">=" | "<" | "<=" | "in" | "contains";
-
-export interface EdgeCondition {
-  field: string;
-  op: CompareOp;
-  value: unknown;
-}
-
-export interface WorkflowNode {
-  id: string;
-  type: NodeType;
-  label?: string;
-  position: { x: number; y: number };
-  config: Record<string, unknown>;
-}
-
-export interface WorkflowEdge {
-  id: string;
-  source: string;
-  target: string;
-  condition?: EdgeCondition;
-}
-
-export interface WorkflowGraph {
-  nodes: WorkflowNode[];
-  edges: WorkflowEdge[];
-}
-
 export type RunStatus = "queued" | "running" | "completed" | "failed";
-export type StepStatus = "started" | "succeeded" | "failed" | "retrying";
 
-export interface StepLog {
+/** Ordered phases of the research state machine. */
+export type Phase = "plan" | "search" | "scrape" | "analyze" | "synthesize" | "done";
+
+export const PHASES: Phase[] = ["plan", "search", "scrape", "analyze", "synthesize", "done"];
+
+export const PHASE_LABEL: Record<Phase, string> = {
+  plan: "Planning",
+  search: "Searching",
+  scrape: "Reading",
+  analyze: "Analyzing",
+  synthesize: "Synthesizing",
+  done: "Complete",
+};
+
+export type AgentName = "orchestrator" | "planner" | "researcher" | "analyst" | "synthesizer";
+
+export type StepStatus = "running" | "ok" | "warn" | "error";
+
+export interface AgentStep {
   id: string;
   run_id: string;
-  node_id: string;
   seq: number;
+  agent: AgentName;
+  phase: Phase;
+  title: string;
+  detail: string | null;
   status: StepStatus;
-  attempt: number;
-  input: unknown;
-  output: unknown;
-  sentiment: number | null;
-  geo: { lat: number; lng: number } | null;
-  error: string | null;
-  started_at: string;
-  finished_at: string | null;
+  tool_name: string | null;
+  tokens_in: number | null;
+  tokens_out: number | null;
+  model: string | null;
+  latency_ms: number | null;
+  created_at: string;
 }
 
-export interface RunView {
+export interface SubQuestion {
   id: string;
-  workflow_id: string;
-  workflow_version: number;
+  run_id: string;
+  idx: number;
+  question: string;
+  rationale: string | null;
+  status: "pending" | "searched" | "read" | "analyzed";
+  findings: string | null;
+  source_count: number;
+}
+
+export interface Source {
+  id: string;
+  run_id: string;
+  sub_question_id: string | null;
+  url: string;
+  title: string;
+  snippet: string | null;
+  provider: string;
+  domain: string;
+  content_chars: number;
+  fetched: boolean;
+}
+
+export interface ResearchRun {
+  id: string;
+  query: string;
+  depth: number;
   status: RunStatus;
+  phase: Phase;
+  cursor: number;
+  report_md: string | null;
+  error: string | null;
+  llm_calls: number;
+  fallback_used: boolean;
   created_at: string;
   started_at: string | null;
   finished_at: string | null;
 }
 
-export type TelemetryEvent =
-  | { type: "run.snapshot"; run: RunView; steps: StepLog[] }
-  | { type: "step"; step: StepLog }
-  | { type: "run.done"; run: RunView };
-
-export interface NodeResult {
-  output: unknown;
-  labels?: Record<string, unknown>;
-  sentiment?: number;
-  geo?: { lat: number; lng: number };
+export interface RunDetail {
+  run: ResearchRun;
+  steps: AgentStep[];
+  subQuestions: SubQuestion[];
+  sources: Source[];
 }
 
-export interface AuthTokens {
-  access: string;
-  refresh: string;
+export interface RunSummary {
+  id: string;
+  query: string;
+  status: RunStatus;
+  phase: Phase;
+  created_at: string;
 }
 
-const NODE_TYPES: NodeType[] = ["start", "http", "transform", "ai_classify", "geolocate", "branch", "delay", "terminal"];
-const TERMINAL_TYPES: NodeType[] = ["terminal"];
-
-export function getFieldValue(obj: unknown, path: string): unknown {
-  if (path === "" || obj == null) return obj;
-  return path.split(".").reduce<unknown>((acc, key) => (acc == null ? undefined : (acc as Record<string, unknown>)[key]), obj);
+/** MCP tool descriptor (mirrors the Model Context Protocol tool shape). */
+export interface McpToolDescriptor {
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
 }
 
-export function evalCondition(cond: EdgeCondition, ctx: unknown): boolean {
-  const left = getFieldValue(ctx, cond.field);
-  const right = cond.value;
-  switch (cond.op) {
-    case "==": return left === right;
-    case "!=": return left !== right;
-    case ">": return Number(left) > Number(right);
-    case ">=": return Number(left) >= Number(right);
-    case "<": return Number(left) < Number(right);
-    case "<=": return Number(left) <= Number(right);
-    case "in": return Array.isArray(right) && right.includes(left);
-    case "contains": return typeof left === "string" && left.includes(String(right));
-    default: return false;
-  }
-}
+export const phaseIndex = (p: Phase): number => PHASES.indexOf(p);
 
-export function findStartNode(g: WorkflowGraph): WorkflowNode | undefined {
-  return g.nodes.find((n) => n.type === "start") ?? g.nodes.find((n) => !g.edges.some((e) => e.target === n.id));
-}
+export const progressPct = (run: Pick<ResearchRun, "phase" | "status">): number => {
+  if (run.status === "completed") return 100;
+  const i = phaseIndex(run.phase);
+  return Math.max(4, Math.round((i / (PHASES.length - 1)) * 100));
+};
 
-export interface ValidationIssue { level: "error" | "warning"; nodeId?: string; message: string }
-
-export function validateGraph(g: WorkflowGraph): ValidationIssue[] {
-  const issues: ValidationIssue[] = [];
-  if (!g.nodes.length) { issues.push({ level: "error", message: "Workflow has no nodes" }); return issues; }
-  const ids = new Set(g.nodes.map((n) => n.id));
-  for (const n of g.nodes) if (!NODE_TYPES.includes(n.type)) issues.push({ level: "error", nodeId: n.id, message: `Unknown node type: ${n.type}` });
-  for (const e of g.edges) {
-    if (!ids.has(e.source)) issues.push({ level: "error", message: `Edge ${e.id} has unknown source` });
-    if (!ids.has(e.target)) issues.push({ level: "error", message: `Edge ${e.id} has unknown target` });
-  }
-  const start = findStartNode(g);
-  if (!start) { issues.push({ level: "error", message: "No start node (a node with no incoming edges)" }); return issues; }
-
-  const reachable = new Set<string>();
-  const stack = [start.id];
-  while (stack.length) {
-    const id = stack.pop()!;
-    if (reachable.has(id)) continue;
-    reachable.add(id);
-    for (const e of g.edges) if (e.source === id && !reachable.has(e.target)) stack.push(e.target);
-  }
-  for (const n of g.nodes) {
-    if (!reachable.has(n.id)) issues.push({ level: "warning", nodeId: n.id, message: `Node "${n.label ?? n.id}" is unreachable` });
-    const outgoing = g.edges.some((e) => e.source === n.id);
-    if (!outgoing && !TERMINAL_TYPES.includes(n.type)) issues.push({ level: "warning", nodeId: n.id, message: `Node "${n.label ?? n.id}" has no outgoing path` });
-    if (n.type === "geolocate") {
-      const lat = (n.config.lat as number | undefined), lng = (n.config.lng as number | undefined);
-      const hasSource = typeof n.config.source === "string" && (n.config.source as string).length > 0;
-      if (!hasSource && (typeof lat !== "number" || typeof lng !== "number" || Number.isNaN(lat) || Number.isNaN(lng)))
-        issues.push({ level: "warning", nodeId: n.id, message: `Geolocation node "${n.label ?? n.id}" has invalid coordinates` });
-    }
-  }
-  return issues;
-}
-
-export function isTerminal(type: NodeType): boolean { return TERMINAL_TYPES.includes(type); }
+export const domainOf = (url: string): string => {
+  try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; }
+};

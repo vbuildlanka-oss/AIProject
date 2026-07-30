@@ -1,16 +1,23 @@
-name = "seswo-api"
+name = "deepscope-api"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Secrets (set via `wrangler secret put <NAME>`), never commit real values:
-#   DATABASE_URL   - Neon serverless Postgres connection string
-#   JWT_SECRET     - HS256 signing key
-#   GEMINI_API_KEY - Google AI Studio key for Gemini 2.5 Flash
+# Secrets (set with `wrangler secret put <NAME>`) - never commit real values:
+#   DATABASE_URL    - Neon serverless Postgres pooled connection string
+#   GEMINI_API_KEY  - Google AI Studio key (free tier)
+#   INTERNAL_SECRET - shared secret guarding the self-continuation endpoint
 
 [vars]
-ACCESS_TTL_SECONDS = "900"
-REFRESH_TTL_SECONDS = "604800"
 CORS_ORIGIN = "*"
-MAX_STEPS = "200"
-GEMINI_MODEL = "gemini-flash-lite-latest"
+# Model rotation chain: free-tier quota is enforced PER MODEL, so rotating
+# across model ids multiplies the effective free daily quota.
+GEMINI_MODELS = "gemini-flash-lite-latest,gemini-flash-latest,gemini-3.5-flash,gemini-3.1-flash-lite,gemini-2.0-flash-lite,gemini-2.0-flash"
+MAX_SUB_QUESTIONS = "4"
+SOURCES_PER_QUESTION = "3"
+STEP_BUDGET_MS = "18000"
+MAX_STEPS = "80"
+
+# Safety net: resumes any run left stalled (e.g. the browser was closed).
+[triggers]
+crons = ["* * * * *"]

@@ -1,14 +1,17 @@
 {
-  "name": "seswo",
+  "name": "deepscope",
   "private": true,
-  "version": "0.1.0",
-  "description": "SESWO - Serverless Event-Driven Smart-Workflow Orchestrator (VBUILD(TM))",
+  "version": "1.0.0",
+  "description": "DeepScope - Multi-Agent Deep Research Orchestrator powered by the Model Context Protocol (VBUILD(TM))",
   "workspaces": ["packages/*", "apps/*"],
   "scripts": {
-    "build": "npm run build -w @seswo/shared && npm run build -w @seswo/web",
-    "typecheck": "npm run typecheck -w @seswo/shared && npm run typecheck -w @seswo/api && npm run typecheck -w @seswo/web",
-    "dev:api": "npm run dev -w @seswo/api",
-    "dev:web": "npm run dev -w @seswo/web"
+    "dev:api": "npm run dev -w @deepscope/api",
+    "dev:web": "npm run dev -w @deepscope/web",
+    "build": "npm run build -w @deepscope/shared && npm run build -w @deepscope/web",
+    "typecheck": "npm run typecheck -w @deepscope/shared && npm run typecheck -w @deepscope/api && npm run typecheck -w @deepscope/web",
+    "migrate": "node scripts/migrate.mjs",
+    "deploy:api": "npm run deploy -w @deepscope/api",
+    "deploy:web": "bash scripts/deploy-web.sh"
   },
   "license": "MIT"
 }
