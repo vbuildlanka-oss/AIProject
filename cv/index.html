@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lathurshan Muralitharan — AI Engineer &amp; IT Consultant</title>
+<meta name="description" content="CV of Lathurshan Muralitharan, AI Engineer and IT Consultant. Multi-agent LLM systems, MCP tooling, edge infrastructure, and technical consulting.">
+<style>
+  :root {
+    --ink:        #14181d;
+    --ink-soft:   #3c4550;
+    --ink-mute:   #6b7683;
+    --rule:       #e3e7ec;
+    --rule-soft:  #eef1f4;
+    --accent:     #0f5c8c;
+    --accent-bg:  #f2f7fb;
+    --tag-bg:     #f4f6f8;
+    --page:       #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: #eef0f3;
+    color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.4pt;
+    line-height: 1.52;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 210mm;
+    margin: 0 auto;
+    background: var(--page);
+    padding: 15mm 16mm 17mm;
+    box-shadow: 0 1px 3px rgba(20,24,29,.08), 0 12px 40px rgba(20,24,29,.10);
+  }
+
+  /* ---------- header ---------- */
+  header { border-bottom: 2.5px solid var(--ink); padding-bottom: 9px; }
+
+  h1 {
+    margin: 0;
+    font-size: 25pt;
+    line-height: 1.06;
+    letter-spacing: -0.024em;
+    font-weight: 660;
+  }
+
+  .role {
+    margin: 5px 0 0;
+    font-size: 11.4pt;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .012em;
+  }
+
+  .contact {
+    margin: 9px 0 0;
+    font-size: 9.2pt;
+    color: var(--ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 9px;
+  }
+  .contact span { white-space: nowrap; }
+  .contact .sep { color: #c3cbd4; }
+
+  a { color: var(--accent); text-decoration: none; border-bottom: .5px solid rgba(15,92,140,.35); }
+  a:hover { border-bottom-color: var(--accent); }
+
+  /* ---------- sections ---------- */
+  section { margin-top: 17px; }
+
+  h2 {
+    margin: 0 0 9px;
+    font-size: 8.9pt;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .summary { margin: 0; color: var(--ink-soft); }
+  .summary p { margin: 0 0 7px; }
+  .summary p:last-child { margin-bottom: 0; }
+  .summary strong { color: var(--ink); font-weight: 620; }
+
+  /* ---------- competency table ---------- */
+  table.comp { width: 100%; border-collapse: collapse; }
+  table.comp td {
+    padding: 5px 0;
+    vertical-align: top;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 9.7pt;
+  }
+  table.comp tr:last-child td { border-bottom: 0; }
+  table.comp td.k {
+    width: 27%;
+    padding-right: 12px;
+    font-weight: 650;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  table.comp td.v { color: var(--ink-soft); }
+
+  /* ---------- skills ---------- */
+  .skill-row {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 9.6pt;
+  }
+  .skill-row:last-child { border-bottom: 0; }
+  .skill-row .lbl {
+    font-weight: 650;
+    color: var(--ink);
+    font-size: 8.6pt;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding-top: 1.5px;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 3.5px; }
+  .tags span {
+    background: var(--tag-bg);
+    border: .5px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.2px 5.5px;
+    font-size: 8.8pt;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  /* ---------- entries ---------- */
+  .entry { margin-bottom: 13px; break-inside: avoid; }
+  .entry:last-child { margin-bottom: 0; }
+
+  .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+
+  .entry h3 {
+    margin: 0;
+    font-size: 10.9pt;
+    font-weight: 650;
+    letter-spacing: -.008em;
+  }
+  .entry h3 .at { color: var(--ink-mute); font-weight: 500; }
+
+  .when {
+    font-size: 8.7pt;
+    color: var(--ink-mute);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .meta { font-size: 9pt; color: var(--ink-mute); margin: 1.5px 0 0; font-style: italic; }
+
+  .stack {
+    margin: 4px 0 0;
+    font-size: 8.5pt;
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border-left: 2px solid var(--accent);
+    padding: 2.5px 7px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .links { margin: 4px 0 0; font-size: 8.9pt; }
+  .links a { margin-right: 10px; }
+
+  .lede { margin: 5px 0 0; color: var(--ink-soft); font-size: 9.7pt; }
+
+  ul { margin: 5px 0 0; padding-left: 15px; }
+  li { margin-bottom: 3px; color: var(--ink-soft); font-size: 9.7pt; }
+  li:last-child { margin-bottom: 0; }
+  li::marker { color: #b3bec9; }
+  li strong { color: var(--ink); font-weight: 620; }
+
+  code {
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9em;
+    background: var(--tag-bg);
+    padding: .5px 3.5px;
+    border-radius: 2.5px;
+  }
+
+  .featured { border-left: 2px solid var(--accent); padding-left: 11px; margin-left: -13px; }
+
+  footer {
+    margin-top: 17px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+    font-size: 8.3pt;
+    color: var(--ink-mute);
+    text-align: center;
+  }
+
+  /* ---------- print ---------- */
+  @page { size: A4; margin: 11mm 12mm; }
+
+  @media print {
+    body { background: #fff; font-size: 8.8pt; line-height: 1.42; }
+    .page { box-shadow: none; padding: 0; max-width: none; }
+    section { margin-top: 11px; }
+    h2 { margin-bottom: 7px; }
+    .entry { margin-bottom: 8.5px; }
+    .summary p { margin-bottom: 5px; }
+    h1 { font-size: 21pt; }
+    .entry h3 { font-size: 10.2pt; }
+    li { margin-bottom: 2px; }
+    li, .lede, table.comp td, .skill-row { font-size: 8.5pt; }
+    table.comp td { padding: 3px 0; }
+    .skill-row { padding: 3px 0; }
+    .tags span { font-size: 8.1pt; }
+    .stack { font-size: 8pt; margin-top: 3px; }
+    footer { display: none; }
+    a { color: var(--accent); border-bottom: none; }
+    section { break-inside: auto; }
+    h2 { break-after: avoid; }
+    .entry, .skill-row, table.comp tr { break-inside: avoid; }
+    header { break-after: avoid; }
+  }
+
+  @media (max-width: 640px) {
+    .page { padding: 8mm 6mm 10mm; }
+    h1 { font-size: 20pt; }
+    .entry-head { flex-direction: column; gap: 1px; }
+    .skill-row { grid-template-columns: 1fr; gap: 3px; }
+    table.comp td.k { width: 34%; white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Lathurshan Muralitharan</h1>
+    <p class="role">AI Engineer &amp; IT Consultant</p>
+    <p class="contact">
+      <span>Sri Lanka (Remote)</span><span class="sep">·</span>
+      <span>Working globally</span><span class="sep">·</span>
+      <span><a href="mailto:lath.worksl@gmail.com">lath.worksl@gmail.com</a></span><span class="sep">·</span>
+      <span>+94 71 221 9298</span><span class="sep">·</span>
+      <span><a href="https://vbuildmain-v1.vercel.app">vbuild.dev</a></span><span class="sep">·</span>
+      <span><a href="https://github.com/vbuildlanka-oss">github.com/vbuildlanka-oss</a></span>
+    </p>
+  </header>
+
+  <section>
+    <h2>Professional Summary</h2>
+    <div class="summary">
+      <p>AI Engineer and IT Consultant who builds production LLM systems — not prompts. I design
+      multi-agent pipelines, tool-calling architectures, and the unglamorous machinery around them: retry
+      and fallback layers, resumable orchestration, evaluation harnesses, and observability that shows
+      exactly where a run degraded and why.</p>
+      <p>Two years inside the AI data supply chain at <strong>xAI</strong>, <strong>Scale AI</strong>, and
+      <strong>TELUS Digital</strong> taught me what model failure actually looks like at scale —
+      hallucination patterns, edge cases, annotation drift, guideline ambiguity. I now build on the other
+      side of that lens, as founder of <strong>VBUILD</strong>, an independent studio shipping AI agents,
+      intelligent integrations, and custom software for clients.</p>
+      <p>I work the full width of the problem — architecture and engineering, then the consulting layer:
+      discovery, documentation, and translating technical constraints for non-technical stakeholders.
+      Fully remote, across time zones, since 2022.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Core Competencies</h2>
+    <table class="comp">
+      <tr><td class="k">Agentic AI</td><td class="v">Multi-agent orchestration, Model Context Protocol (MCP), tool &amp; function calling, planner–executor patterns, resumable state machines</td></tr>
+      <tr><td class="k">LLM Engineering</td><td class="v">Prompt architecture, JSON-mode structured output, grounding &amp; citation enforcement, model rotation, graceful degradation, token &amp; latency budgeting</td></tr>
+      <tr><td class="k">Evaluation &amp; Safety</td><td class="v">LLM output evaluation, red-teaming edge cases, RLHF-style human feedback loops, dataset validation, quality rubrics at scale</td></tr>
+      <tr><td class="k">Retrieval</td><td class="v">Federated search, relevance ranking &amp; term weighting, semantic/embedding search (CLIP), de-duplication, multi-stage content extraction</td></tr>
+      <tr><td class="k">Systems</td><td class="v">Edge &amp; serverless architecture, serverless Postgres, cooperative DB leasing, cron reconciliation, idempotent workers, REST &amp; JSON-RPC API design</td></tr>
+      <tr><td class="k">IT Consulting</td><td class="v">Technical discovery, systems troubleshooting, integration &amp; workflow repair, SOPs and knowledge bases, stakeholder communication, ticket-based support</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Technical Skills</h2>
+    <div class="skill-row">
+      <div class="lbl">Languages</div>
+      <div class="tags"><span>TypeScript</span><span>JavaScript ES2022+</span><span>Python</span><span>SQL</span><span>HTML/CSS</span></div>
+    </div>
+    <div class="skill-row">
+      <div class="lbl">AI &amp; ML</div>
+      <div class="tags"><span>MCP</span><span>Google Gemini</span><span>OpenAI</span><span>Anthropic Claude</span><span>Transformers.js</span><span>CLIP</span><span>Embeddings &amp; vector search</span><span>RAG</span><span>Function calling</span><span>Structured output</span><span>Eval design</span></div>
+    </div>
+    <div class="skill-row">
+      <div class="lbl">Frameworks</div>
+      <div class="tags"><span>React 18</span><span>Next.js</span><span>Node.js</span><span>Hono</span><span>Vite</span><span>Tailwind CSS</span><span>GSAP</span><span>Three.js</span><span>Lenis</span></div>
+    </div>
+    <div class="skill-row">
+      <div class="lbl">Infra</div>
+      <div class="tags"><span>Cloudflare Workers</span><span>Cloudflare Pages</span><span>Vercel</span><span>AWS</span><span>Neon Serverless Postgres</span><span>PostgreSQL</span><span>Wrangler</span><span>Stripe</span><span>Cron triggers</span><span>CI/CD</span></div>
+    </div>
+    <div class="skill-row">
+      <div class="lbl">Practices</div>
+      <div class="tags"><span>Monorepo workspaces</span><span>TS strict mode</span><span>Schema-first tool contracts</span><span>Observability</span><span>Structured logging</span><span>Technical writing</span><span>Git</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Selected Projects</h2>
+
+    <div class="entry featured">
+      <div class="entry-head"><h3>DeepScope <span class="at">— Multi-Agent Deep Research Orchestrator</span></h3></div>
+      <p class="stack">TypeScript · MCP · Cloudflare Workers · Hono · Neon Postgres · Gemini · React</p>
+      <p class="links"><a href="https://deepscope.pages.dev">Live demo</a><a href="https://github.com/vbuildlanka-oss/AIProject">Repository</a></p>
+      <p class="lede">A research system that decomposes a question into focused threads, gathers evidence
+      from the open web through MCP tools, and synthesises a cited Markdown report — with the full agent
+      trace streamed live to the UI.</p>
+      <ul>
+        <li>Architected <strong>four cooperating agents</strong> (Planner, Researcher, Analyst, Synthesizer)
+        behind a phase state machine, holding a full run to <strong>~5–6 LLM calls</strong> by delegating
+        evidence gathering to deterministic tools rather than the model.</li>
+        <li>Built an <strong>MCP JSON-RPC 2.0 server</strong> where tools are declared once with JSON Schema
+        and generate both the external MCP transport and the Gemini function declarations — the contract
+        cannot drift between consumers, and any third-party MCP client can drive the same tools.</li>
+        <li>Engineered a <strong>three-layer LLM resilience stack</strong>: rotation across six model ids
+        (free-tier quota is metered <em>per model</em>, not per project), exponential backoff with full
+        jitter, and a deterministic local fallback using heuristic planning plus TF-weighted extractive
+        summarisation. A run can never fail on quota — it degrades to a lower-quality but still-cited
+        report, and the UI labels which engine produced each step.</li>
+        <li>Solved <strong>long-running work on a short-lived runtime</strong> by modelling research as a
+        resumable <code>phase + cursor</code> state machine in Postgres, advanced by three redundant drivers
+        (in-process <code>waitUntil</code>, UI polling, and a one-minute cron sweep) made idempotent by a
+        <strong>cooperative DB lease</strong>.</li>
+        <li>Designed <strong>federated search across six key-less providers</strong> after empirically
+        measuring provider behaviour <em>from inside the Worker</em> (shared cloud egress IPs are treated
+        very differently than a laptop), then raised precision with <strong>intent routing,
+        alphanumeric-aware term weighting, saturating coverage scoring, and a must-match rule</strong> —
+        eliminating a class of failure where a query for a car model returned astronomy papers and local
+        dealerships.</li>
+        <li>Instrumented every agent action with phase, tool, model, token counts, and latency, rendered as
+        a live execution log — so degradation is always visible rather than silent. Entire system runs on a
+        <strong>$0 infrastructure budget</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head"><h3>Iris <span class="at">— Neural Photo Search</span></h3></div>
+      <p class="stack">CLIP · Transformers.js · React</p>
+      <p class="lede">A semantic image search engine that retrieves photos from a plain-language
+      description — no tags, no filenames. Runs CLIP inference <strong>entirely client-side</strong> via
+      Transformers.js, embedding images and query text into a shared vector space so search happens with
+      zero server cost and no photo ever leaving the user's device.</p>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head"><h3>Beacon <span class="at">— Real-Time Website Auditor</span></h3></div>
+      <p class="stack">Node.js · Web Performance · Security Auditing</p>
+      <p class="lede">A tool that scores any URL live across <strong>performance, SEO, security, and best
+      practices</strong>, turning a scattered set of audit heuristics into one actionable report. Built as
+      a consulting asset — it gives clients an evidence-based starting point instead of an opinion.</p>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head"><h3>Aura One <span class="at">— Spatial Computing Product Experience</span></h3></div>
+      <p class="stack">React · GSAP · Scroll Choreography · 3D</p>
+      <p class="links"><a href="https://aura-genesis-plum.vercel.app">Live site</a></p>
+      <p class="lede">A high-fidelity 3D product launch experience for a spatial-computing visor,
+      structured as <strong>eight chaptered scenes</strong> — design, internals, optics, immersion,
+      specifications, finishes — driven by scroll position with a persistent progress rail. An exploded
+      71-part component walkthrough and an animated optical-path visualisation carry genuinely dense
+      technical content (micro-OLED panel specs, pancake optics, 12-camera sensing) without losing
+      narrative pace. A study in making engineering detail feel effortless.</p>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head"><h3>Shelby GT500 <span class="at">— Interactive 3D Parallax Experience</span></h3></div>
+      <p class="stack">GSAP · Lenis · Canvas</p>
+      <p class="lede">A cinematic scroll-and-cursor-reactive web experience built on canvas sequencing with
+      smooth-scroll interpolation, tuned for sustained frame rate under continuous animation.</p>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head"><h3>Brew &amp; Bloom <span class="at">— Scroll-Driven Marketing Site</span></h3></div>
+      <p class="stack">React · GSAP · Tailwind CSS</p>
+      <p class="lede">A single-page site for a specialty coffee roastery, built around scroll-driven
+      animation with a strong conversion path.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Professional Experience</h2>
+
+    <div class="entry">
+      <div class="entry-head">
+        <h3>Founder &amp; AI Engineer <span class="at">— VBUILD</span></h3>
+        <span class="when">2025 – Present</span>
+      </div>
+      <p class="meta">Independent AI &amp; Software Studio · Remote, Global</p>
+      <ul>
+        <li>Founded and run an independent studio delivering <strong>AI agents, LLM integrations, custom
+        software, and high-performance web products</strong> end to end — strategy, architecture,
+        engineering, and deployment.</li>
+        <li>Own the full client lifecycle: discovery and scoping, technical architecture, weekly demo
+        cadence, launch, and post-launch support.</li>
+        <li>Ship production systems on <strong>Cloudflare Workers, Vercel, and serverless Postgres</strong>,
+        with AI capability built on Gemini, OpenAI, and Anthropic models.</li>
+        <li>Advise clients on <strong>how deep AI integration should actually go</strong> — where an agent
+        adds leverage and where a deterministic tool is the correct, cheaper answer.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <h3>IT Consultant &amp; Technical Lead <span class="at">— LA Projects</span></h3>
+        <span class="when">Nov 2023 – Present</span>
+      </div>
+      <p class="meta">Self-Employed · Remote</p>
+      <ul>
+        <li>Deliver technical consulting and hands-on support across web platforms, software systems, and
+        automation tooling for a distributed client base.</li>
+        <li>Diagnose and resolve <strong>system faults, third-party integration failures, and broken
+        workflows</strong>, from triage through root-cause fix.</li>
+        <li>Introduce automation into manual client processes, reducing repeat support volume.</li>
+        <li>Produce clear documentation, SOPs, and runbooks that let non-technical users operate
+        confidently without escalation.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <h3>AI Tutor / Model Evaluation Specialist <span class="at">— xAI</span></h3>
+        <span class="when">Oct 2024 – Sep 2025</span>
+      </div>
+      <p class="meta">Contract · Remote</p>
+      <ul>
+        <li>Evaluated and annotated <strong>LLM-generated output</strong> for factual accuracy, safety,
+        reasoning quality, and real-world usability, directly shaping model behaviour through structured
+        human feedback.</li>
+        <li>Probed models for <strong>failure modes and edge cases</strong>, documenting reproducible cases
+        with the precision needed for engineering follow-up — effectively applied red-teaming.</li>
+        <li>Worked across <strong>text, image, audio, and video</strong> annotation workflows under strict,
+        evolving guidelines.</li>
+        <li>Collaborated with distributed research and operations teams to sharpen guidelines and improve
+        pipeline throughput and data quality.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <h3>Data Annotator / Quality Analyst <span class="at">— TELUS International AI Data Solutions</span></h3>
+        <span class="when">Feb 2024 – Jan 2025</span>
+      </div>
+      <p class="meta">Contract · Remote</p>
+      <ul>
+        <li>Labelled, validated, and QA-reviewed <strong>large-scale training datasets</strong> using
+        internal annotation platforms.</li>
+        <li>Diagnosed recurring data and process defects, driving measurable gains in labelling consistency
+        and inter-annotator agreement.</li>
+        <li>Fed structured feedback into guideline revisions, reducing downstream rework.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <h3>Data Annotator, Technical Focus <span class="at">— Scale AI</span></h3>
+        <span class="when">Jan 2024 – Oct 2024</span>
+      </div>
+      <p class="meta">Freelance · Remote</p>
+      <ul>
+        <li>Handled <strong>technically demanding annotation</strong> including code debugging tasks and
+        error classification.</li>
+        <li>Reviewed structured and unstructured data against strict compliance and quality standards.</li>
+        <li>Supported model performance through precise labelling and rigorous QA.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <h3>Teaching Assistant, Technical Support <span class="at">— University of Waterloo</span></h3>
+        <span class="when">Mar 2022 – Apr 2024</span>
+      </div>
+      <p class="meta">Part-Time · Remote</p>
+      <ul>
+        <li>Supported students through technical issues on coursework platforms and development
+        environments.</li>
+        <li>Delivered structured explanations of technical concepts, building the habit of pitching depth to
+        the audience — the same skill consulting runs on.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Education</h2>
+    <div class="entry">
+      <div class="entry-head">
+        <h3>Bachelor of Science (B.Sc.), Computer Science</h3>
+        <span class="when">Jan 2020 – Jun 2024</span>
+      </div>
+      <p class="meta">University of Waterloo · transfer student</p>
+      <p class="lede">Foundation in systems, algorithms, software engineering, and applied
+      problem-solving.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Additional</h2>
+    <div class="summary">
+      <p>Four years of fully remote, contract-based delivery across global teams, with strong asynchronous
+      written communication. Bias toward <strong>measured decisions over assumed ones</strong> — benchmark
+      from the environment that will actually run the code. Focus areas: agentic systems, MCP tooling, and
+      edge inference.</p>
+    </div>
+  </section>
+
+  <footer>Lathurshan Muralitharan · AI Engineer &amp; IT Consultant · lath.worksl@gmail.com · +94 71 221 9298</footer>
+
+</div>
+</body>
+</html>
